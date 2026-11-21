@@ -1,0 +1,35 @@
+name: tinyurl-citus
+
+x-citus-node: &citus-node
+  image: citusdata/citus:14.1
+  environment:
+    POSTGRES_USER: tiny
+    POSTGRES_PASSWORD: tiny
+    POSTGRES_DB: tinyurl
+    POSTGRES_HOST_AUTH_METHOD: trust   # dev only: nodes connect to each other without passwords
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tiny -d tinyurl"]
+    interval: 3s
+    timeout: 3s
+    retries: 20
+
+services:
+  coordinator:
+    <<: *citus-node
+    ports: ["5440:5432"]
+    volumes: ["coordinator-data:/var/lib/postgresql"]
+
+  worker1:
+    <<: *citus-node
+    ports: ["5441:5432"]
+    volumes: ["worker1-data:/var/lib/postgresql"]
+
+  worker2:
+    <<: *citus-node
+    ports: ["5442:5432"]
+    volumes: ["worker2-data:/var/lib/postgresql"]
+
+volumes:
+  coordinator-data:
+  worker1-data:
+  worker2-data:
