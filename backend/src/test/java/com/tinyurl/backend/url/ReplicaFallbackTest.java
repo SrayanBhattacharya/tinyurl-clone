@@ -1,6 +1,7 @@
 package com.tinyurl.backend.url;
 
 import com.tinyurl.backend.support.ContainersConfig;
+import com.tinyurl.backend.support.TestKeys;
 import com.tinyurl.backend.url.dto.UrlTarget;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +34,7 @@ class ReplicaFallbackTest {
     @BeforeEach
     void reset() {
         jdbc.update("DELETE FROM url_mappings");
-        jdbc.update("INSERT INTO url_mappings (short_url) VALUES ('rkey0000')");
+        TestKeys.seed(jdbc, "rkey0000");
         try (var conn = redis.getConnectionFactory().getConnection()) {
             conn.serverCommands().flushAll();
         }

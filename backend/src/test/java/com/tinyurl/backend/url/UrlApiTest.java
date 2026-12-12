@@ -2,6 +2,7 @@ package com.tinyurl.backend.url;
 
 import com.jayway.jsonpath.JsonPath;
 import com.tinyurl.backend.support.ContainersConfig;
+import com.tinyurl.backend.support.TestKeys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,7 +36,7 @@ class UrlApiTest {
     void reset() {
         jdbc.update("DELETE FROM url_mappings");
         for (int i = 0; i < 5; i++) {
-            jdbc.update("INSERT INTO url_mappings (short_url) VALUES (?)", "tkey000" + i);
+            TestKeys.seed(jdbc, "tkey000" + i);
         }
         try (var conn = redis.getConnectionFactory().getConnection()) {
             conn.serverCommands().flushAll();

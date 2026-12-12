@@ -22,8 +22,8 @@ public class KeyGenerationService {
         for (int i = 0; i < count; i++) keys.add(randomKey());
 
         jdbc.batchUpdate(
-                "INSERT INTO url_mappings (short_url) VALUES (?) ON CONFLICT DO NOTHING",
-                keys, 1000, (ps, key) -> ps.setString(1, key));
+                "INSERT INTO url_mappings (bucket, short_url) VALUES (?, ?) ON CONFLICT DO NOTHING",
+                keys, 1000, (ps, key) -> { ps.setString(1, key.substring(0, 1)); ps.setString(2, key); });
     }
 
     private String randomKey() {

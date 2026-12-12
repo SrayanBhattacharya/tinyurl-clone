@@ -1,6 +1,7 @@
 package com.tinyurl.backend.url;
 
 import com.tinyurl.backend.support.ContainersConfig;
+import com.tinyurl.backend.support.TestKeys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +35,7 @@ class KeyClaimConcurrencyTest {
     @Test
     void parallelCreatesNeverShareAKey() throws Exception {
         for (int i = 0; i < 200; i++) {
-            jdbc.update("INSERT INTO url_mappings (short_url) VALUES (?)", String.format("key%05d", i));
+            TestKeys.seed(jdbc, String.format("key%05d", i));
         }
 
         int n = 100;
@@ -63,7 +64,7 @@ class KeyClaimConcurrencyTest {
     @Test
     void throwsWhenPoolIsExhausted() {
         for (int i = 0; i < 3; i++) {
-            jdbc.update("INSERT INTO url_mappings (short_url) VALUES (?)", "only000" + i);
+            TestKeys.seed(jdbc, "only000" + i);
         }
         for (int i = 0; i < 3; i++) service.create("https://example.com/" + i, 1L);
 

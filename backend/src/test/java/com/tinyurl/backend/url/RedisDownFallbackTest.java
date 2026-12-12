@@ -1,6 +1,7 @@
 package com.tinyurl.backend.url;
 
 import com.tinyurl.backend.support.ContainersConfig;
+import com.tinyurl.backend.support.TestKeys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +35,7 @@ class RedisDownFallbackTest {
     @BeforeEach
     void reset() {
         jdbc.update("DELETE FROM url_mappings");
-        jdbc.update("INSERT INTO url_mappings (short_url) VALUES ('dkey0000')");
+        TestKeys.seed(jdbc, "dkey0000");
         when(redis.opsForValue()).thenThrow(new RedisConnectionFailureException("redis down"));
     }
 
