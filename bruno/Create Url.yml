@@ -8,7 +8,7 @@ http:
   url: "{{baseUrl}}/urls"
   body:
     type: json
-    data: '{ "longUrl": "https://google.com", "creatorId": 1 }'
+    data: '{ "longUrl": "https://example.com/test", "creatorId": 1 }'
   auth: inherit
 
 settings:
