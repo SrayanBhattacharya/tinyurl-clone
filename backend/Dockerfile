@@ -10,7 +10,10 @@ COPY src src
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -q -DskipTests package
 
 FROM eclipse-temurin:25-jre
-RUN useradd --system --uid 10001 spring
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 10001 spring
 WORKDIR /app
 COPY --from=build /workspace/target/*.jar app.jar
 USER spring

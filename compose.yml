@@ -2,15 +2,16 @@ services:
   postgres:
     image: postgres:18-alpine
     environment:
-      POSTGRES_DB: tinyurl
-      POSTGRES_USER: tiny
-      POSTGRES_PASSWORD: tiny
+      POSTGRES_DB: ${POSTGRES_DB:-tinyurl}
+      POSTGRES_USER: ${POSTGRES_USER:-tiny}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:?set REPLICATION_PASSWORD in .env}
     ports: ["5432:5432"]
     volumes:
       - pgdata:/var/lib/postgresql
       - ./docker/postgres/init-replication.sh:/docker-entrypoint-initdb.d/01-replication.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tiny -d tinyurl"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -22,7 +23,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      PGPASSWORD: replpass
+      PGPASSWORD: ${REPLICATION_PASSWORD}
     entrypoint: ["/bin/sh", "/replica-entrypoint.sh"]
     ports: ["5433:5432"]
     volumes:
@@ -34,6 +35,45 @@ services:
     image: redis:8-alpine
     command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
     ports: ["6379:6379"]
+
+  backend:
+    profiles: ["app"]
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-tinyurl}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-tiny}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_REPLICA_URL: jdbc:postgresql://postgres-replica:5432/${POSTGRES_DB:-tinyurl}
+      APP_REPLICA_USERNAME: ${POSTGRES_USER:-tiny}
+      APP_REPLICA_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health/liveness || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+  frontend:
+    profiles: ["app"]
+    build: ./frontend
+
+  nginx:
+    profiles: ["app"]
+    image: nginx:stable-alpine
+    ports: ["80:80"]
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
 
 volumes:
   pgdata:

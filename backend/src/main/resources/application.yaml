@@ -26,3 +26,9 @@ app:
     url: jdbc:postgresql://localhost:5433/tinyurl
     username: tiny
     password: tiny
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
