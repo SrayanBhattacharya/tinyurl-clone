@@ -1,10 +1,7 @@
 import type { NextConfig } from "next";
 
-const backendUrl = process.env.BACKEND_URL || "http://localhost:8080";
-
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  output: "standalone",
   turbopack: {
     rules: {
       "*.css": {
@@ -14,10 +11,11 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
+    if (process.env.NODE_ENV === "production") return []; // nginx routes /api in production
     return [
       {
         source: "/api/:path*",
-        destination: `${backendUrl}/api/:path*`,
+        destination: `${process.env.BACKEND_URL ?? "http://localhost:8080"}/api/:path*`,
       },
     ];
   },
