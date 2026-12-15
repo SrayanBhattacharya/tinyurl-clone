@@ -7,8 +7,11 @@ export default function Home() {
 
       <main className="w-full max-w-lg space-y-8">
         <header className="space-y-2">
-          <h1 className="text-xl font-medium tracking-tight text-fg sm:text-2xl">
-            shorten
+          <h1 className="font-mono text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+            <span aria-hidden="true" className="text-fg-muted">
+              ~/
+            </span>
+            tinyurl
           </h1>
           <p className="text-sm text-fg-muted">
             paste a long url, get a short one.
