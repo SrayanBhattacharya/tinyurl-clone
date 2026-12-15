@@ -11,25 +11,24 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class KeyGenerationService {
-    private static final String ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
+    public static final String BUCKETS = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static final int KEY_LENGTH = 8;
 
     private final JdbcTemplate jdbc;
     private final SecureRandom random = new SecureRandom();
 
-    public void generate(int count) {
+    public void generate(String bucket, int count) {
         List<String> keys = new ArrayList<>(count);
-        for (int i = 0; i < count; i++) keys.add(randomKey());
+        for (int i = 0; i < count; i++) keys.add(bucket + randomChars(KEY_LENGTH - 1));
 
         jdbc.batchUpdate(
                 "INSERT INTO url_mappings (bucket, short_url) VALUES (?, ?) ON CONFLICT DO NOTHING",
-                keys, 1000, (ps, key) -> { ps.setString(1, key.substring(0, 1)); ps.setString(2, key); });
+                keys, 1000, (ps, key) -> { ps.setString(1, bucket); ps.setString(2, key); });
     }
 
-    private String randomKey() {
-        StringBuilder sb = new StringBuilder(KEY_LENGTH);
-        for (int i = 0; i < KEY_LENGTH; i++)
-            sb.append(ALPHABET.charAt(random.nextInt(ALPHABET.length())));
+    private String randomChars(int n) {
+        StringBuilder sb = new StringBuilder(n);
+        for (int i = 0; i < n; i++) sb.append(BUCKETS.charAt(random.nextInt(BUCKETS.length())));
         return sb.toString();
     }
 }

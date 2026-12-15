@@ -16,6 +16,11 @@ app:
   base-url: http://localhost:8080
   cache:
     max-ttl: 1h
+  keygen:
+    topup:
+      low-water-mark: 1000
+      target: 3000
+      interval-ms: 30000
 
   replica:
     url: jdbc:postgresql://localhost:5433/tinyurl
